@@ -61,17 +61,19 @@ NFSMW_PLUGIN_MAIN() {
     nfsmw_hotkeys_start();
 
     const bool hookInstalled = nfsmw::input::on_poll([]() {
-        if (g_toggleRequested.exchange(false, std::memory_order_acq_rel)) {
+        const bool toggled =
+            g_toggleRequested.exchange(false, std::memory_order_acq_rel);
+        if (toggled) {
             g_frozen = !g_frozen;
             OutputDebugStringA(g_frozen
                 ? "[FreezeRacers] Opponents frozen\n"
                 : "[FreezeRacers] Opponents resumed\n");
+            apply_freeze_state();
+        } else if (g_frozen) {
+            // Re-apply while enabled so racers spawned after the toggle are
+            // frozen too. Only DriverClass::Racer is affected.
+            apply_freeze_state();
         }
-
-        // Re-apply while enabled so racers spawned after the toggle are
-        // frozen too. Only DriverClass::Racer is affected.
-        if (g_frozen) apply_freeze_state();
-        else if (g_toggleRequested.load(std::memory_order_relaxed)) apply_freeze_state();
     });
 
     if (!hookInstalled) {
