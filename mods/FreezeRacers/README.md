@@ -20,3 +20,6 @@ Standalone ASI plugin for **Need for Speed: Most Wanted (2005), retail v1.3**.
 ## Notes
 
 This plugin targets the retail 32-bit v1.3 executable. It uses the SDK's game-thread input-poll hook so vehicle memory is only accessed from the game thread. The first build is a test build: verify it in a race before relying on it. If the game fails to load or racers are not affected, remove `FreezeRacers.asi` from the game folder.
+
+
+Build workflow trigger check: updated on 2026-12-15.
