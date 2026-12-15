@@ -18,15 +18,15 @@ namespace {
 
     // Retail MW 2005 v1.3 IVehicle MSVC vtable slots.
     constexpr std::size_t kGetDriverClassSlot = 22;
-    constexpr std::size_t kForceStopOnSlot = 27;
-    constexpr std::size_t kForceStopOffSlot = 28;
+    constexpr std::size_t kForceStopOnSlot = 28;
+    constexpr std::size_t kForceStopOffSlot = 29;
 
     // DriverClass::Racer; ForceStopType::ForceStop.
     constexpr int kRacerDriverClass = 3;
     constexpr int kForceStop = 1;
 
-    using GetDriverClassFn = int(__thiscall*)(void*);
-    using ForceStopFn = void(__thiscall*)(void*, int);
+    using GetDriverClassFn = int(NFSMW_THISCALL*)(void*);
+    using ForceStopFn = void(NFSMW_THISCALL*)(void*, int);
 
     void apply_freeze_state() {
         const auto count = *reinterpret_cast<const std::uint32_t*>(kVehicleListCount);
