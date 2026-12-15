@@ -1,0 +1,46 @@
+name: FreezeRacers — build ASI
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - visionos-fix
+    paths:
+      - "mods/FreezeRacers/**"
+      - ".github/workflows/freezeracers-build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout InterTune
+        uses: actions/checkout@v4
+
+      - name: Install 32-bit Windows toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake make git g++-mingw-w64-i686 gcc-mingw-w64-i686
+
+      - name: Fetch NFSMW SDK
+        run: |
+          git clone --depth 1 https://github.com/s-b-repo/nfsmw-2005-sdk.git mods/FreezeRacers/sdk
+
+      - name: Configure
+        run: |
+          cmake -S mods/FreezeRacers -B mods/FreezeRacers/build \
+            -DCMAKE_TOOLCHAIN_FILE=mods/FreezeRacers/sdk/cmake/nfsmw-toolchain-mingw-i686.cmake \
+            -DNFSMW_BUILD_EXAMPLES=OFF
+
+      - name: Build ASI
+        run: cmake --build mods/FreezeRacers/build --config Release --parallel 2
+
+      - name: Upload ASI
+        uses: actions/upload-artifact@v4
+        with:
+          name: FreezeRacers-ASI
+          path: mods/FreezeRacers/build/FreezeRacers.asi
+          if-no-files-found: error
+          retention-days: 30
